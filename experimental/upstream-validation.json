@@ -1,0 +1,12 @@
+{
+  "executable_bytes_changed": 1,
+  "is_ram_image": false,
+  "nvram_unchanged": true,
+  "original_valid": true,
+  "patched_valid": true,
+  "source_commit": "30a91997f7d3a96b128041dbfa046c8536095887",
+  "unrepaired_patch_rejected": true,
+  "upstream_checksum_repair_matches_python_byte_for_byte": true,
+  "upstream_image_extract_passed": true,
+  "validator": "BertoldVdb/jms578flash image package"
+}

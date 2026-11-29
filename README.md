@@ -1,2 +1,125 @@
-# JMS578
-JMicro 578 Firmware
+# JMicron JMS578 firmware collection
+
+Archived JMicron USB-to-SATA bridge firmware, Linux/Windows update utilities,
+and notes on identifying, backing up, and validating an enclosure.
+
+**Firmware is not interchangeable merely because a device reports
+`152d:0578`, contains a `JMS579` header, or has the same version number.**
+Board wiring, power management, sector translation, and vendor features can
+differ. These files are provided without a compatibility guarantee.
+
+> **Experimental image:** the [ATA8/TRIM patch](docs/experimental-ata8-trim.md)
+> is format/checksum-validated but **has not been flashed or hardware-tested**.
+> It is not a recommended production update.
+
+## Documentation
+
+- [Backup, flashing, verification, and recovery](docs/flashing-and-backup.md)
+- [Firmware layout, multiple banks, and NVRAM settings](docs/firmware-layout-and-configuration.md)
+- [Experimental ATA8/TRIM patch: reason, exact changes, and reproduction](docs/experimental-ata8-trim.md)
+
+## Firmware inventory
+
+Descriptions distinguish known release information from filenames and local
+byte comparisons. Missing release notes are not evidence of compatibility.
+Version numbers from different firmware families are not directly comparable.
+
+| File | Size | Description / caveats |
+| --- | ---: | --- |
+| `JMS578-v0.1.0.5.bin` | 50,688 B | Legacy initial Hardkernel release. Predates the later SAT/TRIM fixes; retained for reference. |
+| `JMS578_Hardkernel_v173.01.00.01.bin` | 50,688 B | Hardkernel release documented as adding SAT and `fstrim` support. Later superseded by its TRIM-fix release. |
+| `JMS578-Hardkenel-Release-v173.01.00.02-20190306.bin` | 50,688 B | Hardkernel release documented as fixing TRIM and supporting ACS-4. Its advertised ATA-major-version gate can still exclude an SSD that supports native TRIM. |
+| `v173.1.0.2 with SMART + Serial + Powermode Support.bin` | 50,688 B | Executable code and NVRAM are identical to the preceding Hardkernel release. Only five bank-state metadata/checksum bytes differ; the filename does not represent an additional executable feature patch. |
+| `JMS578_STD_v00.01.00.03_SelfPower.bin` | 50,688 B | Older standard self-powered variant. No complete release notes or hardware compatibility matrix are included. |
+| `JMS578_STD_v00.04.01.04_Self Power + ODD.bin` | 50,688 B | Standard self-powered / optical-disc-drive variant. Different executable code and configuration from the Hardkernel family; not a universally newer replacement. |
+| `JMS579_1031_MyBook.bin` | 50,176 B | My Book-labelled code image without the trailing 512-byte NVRAM block. Board-specific; not a generic JMS578 upgrade. |
+| `JMS579_1031_MyBook_EEP.bin` | 50,688 B | Corresponding My Book-labelled image including NVRAM. Do not assume cross-flashing preserves vendor features or data access. |
+| `experimental/JMS578-HK173.01.00.02-EXPERIMENTAL-ATA8-TRIM.bin` | 50,688 B | Experimental Hardkernel-based ATA8/TRIM compatibility patch. One executable byte plus regenerated checksums; unchanged NVRAM. **Not hardware-tested.** |
+
+Many full vendor images contain a 50,176-byte code/metadata section followed
+by 512 bytes of NVRAM. A matching size or a `JMicron JMS579` string is **not**
+a sufficient compatibility check.
+
+### Verify downloaded files
+
+From the repository root:
+
+```sh
+sha256sum --check SHA256SUMS
+```
+
+The manifest covers the firmware and bundled update utilities. These hashes
+identify the files in this collection; they are not vendor signatures and do
+not establish that a firmware is appropriate for a particular enclosure.
+
+## Included utilities
+
+| File | Platform | Purpose |
+| --- | --- | --- |
+| `JMS578FwUpdate` | Linux, 32-bit ARM hard-float | Bundled current vendor updater: version query, backup, and firmware update. |
+| `JMS578FwUpdate.v1.00` | Linux, 32-bit ARM | Older vendor updater, retained for reference. Do not assume identical behavior or options. |
+| `FwUpdateTool_v1_19_16_24.exe` | Windows | Vendor GUI with backup-only and firmware-update options. |
+
+The ARM tools are **not native x86-64 or native AArch64 executables**.
+An ARM64 Linux system needs compatible 32-bit userspace/kernel support.
+Do not assume emulation provides reliable SCSI passthrough.
+
+The collection also references the independent open-source
+[jms578flash](https://github.com/BertoldVdb/jms578flash) project. It is not
+bundled here, and its ROM-dump operation is **destructive**; see the
+[backup guide](docs/flashing-and-backup.md#other-tools).
+
+## Before doing anything
+
+1. Back up the **data** separately from the bridge firmware.
+2. Identify the enclosure, bridge, SSD/HDD model, and correct device path.
+3. Do maintenance from another boot device. Unmount the target and stop
+   applications, swap, RAID, LVM, or encryption mappings using it.
+4. Take two firmware backups and compare them. Keep copies off the target drive.
+5. Verify the exact image, its configuration, and the recovery procedure.
+6. Use stable power and avoid hubs or unreliable cables during an update.
+
+**Do not update a bridge carrying a live root filesystem. Do not write these
+files to an SSD with `dd`, and never use `blkdiscard` as a TRIM test on a disk
+containing data.** A bridge update is a vendor operation, not disk imaging.
+
+See the [step-by-step guide](docs/flashing-and-backup.md) before running an
+updater. Downloading this repository does not execute or install anything.
+
+## TRIM, UAS, and Linux
+
+These are separate concerns:
+
+- An SSD can support ATA TRIM while its USB bridge does not expose SCSI UNMAP.
+- A bridge can expose UNMAP while Linux leaves discard disabled.
+- UAS can be enabled in NVRAM while a host quirk deliberately selects BOT.
+- TRIM can work over BOT with suitable firmware; enabling UAS is not a
+  prerequisite.
+
+Start with read-only checks:
+
+```sh
+lsusb -t
+lsblk -D /dev/sdX
+sudo smartctl -i -d sat /dev/sdX
+sudo sg_vpd -p bl /dev/sdX
+sudo sg_vpd -p lbpv /dev/sdX
+```
+
+Do not force `provisioning_mode=unmap` just because the SSD supports TRIM.
+Validate what the bridge advertises and how actual commands behave.
+`fstrim` can return success with **zero bytes trimmed** while the kernel logs
+rejected DISCARD commands; check both output and logs.
+
+## Sources and ownership
+
+- [Hardkernel/ODROID updater instructions and release history](https://wiki.odroid.com/odroid-xu4/software/jms578_fw_update)
+- [BertoldVdb/jms578flash](https://github.com/BertoldVdb/jms578flash):
+  image format, checksums, and an independent updater
+- [JMS57x configuration notes and corrections](https://helmet.kafuka.org/bboard/thread.php?id=259)
+- [NVRAM mapping and enclosure experiments](https://github.com/derexiaon/adata-hd710pro-trim-uas)
+- [Ralim's JMS578 article](https://ralimtek.com/posts/2021/jms578/)
+
+Firmware and vendor utilities remain the property of their respective owners.
+This collection does not grant a new license to those binaries. Preserve
+upstream notices and check applicable redistribution terms before republishing.
