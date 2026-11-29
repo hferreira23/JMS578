@@ -1,0 +1,10 @@
+{
+  "validation_type": "Static disassembly and exhaustive major-version-mask truth table, not a firmware emulator or hardware test",
+  "major_version_values_checked": 65536,
+  "newly_admitted_values": 256,
+  "newly_admitted_major_high_byte": "0x01 (ATA8-ACS bit set, higher-version bits clear)",
+  "native_trim_and_config_false_cases_remain_disabled": true,
+  "kingston_passes_new_version_gate": true,
+  "crucial_still_passes": true,
+  "patch_instruction_disassembled_correctly": true
+}
