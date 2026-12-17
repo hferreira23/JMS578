@@ -17,6 +17,7 @@ differ. These files are provided without a compatibility guarantee.
 - [Backup, flashing, verification, and recovery](docs/flashing-and-backup.md)
 - [Firmware layout, multiple banks, and NVRAM settings](docs/firmware-layout-and-configuration.md)
 - [Experimental ATA8/TRIM patch: reason, exact changes, and reproduction](docs/experimental-ata8-trim.md)
+- [Community-sourced firmware: ADATA HM800, Crystal enclosure PPE, and others](docs/community-firmware.md)
 
 ## Firmware inventory
 
@@ -35,6 +36,26 @@ Version numbers from different firmware families are not directly comparable.
 | `JMS579_1031_MyBook.bin` | 50,176 B | My Book-labelled code image without the trailing 512-byte NVRAM block. Board-specific; not a generic JMS578 upgrade. |
 | `JMS579_1031_MyBook_EEP.bin` | 50,688 B | Corresponding My Book-labelled image including NVRAM. Do not assume cross-flashing preserves vendor features or data access. |
 | `experimental/JMS578-HK173.01.00.02-EXPERIMENTAL-ATA8-TRIM.bin` | 50,688 B | Experimental Hardkernel-based ATA8/TRIM compatibility patch. One executable byte plus regenerated checksums; unchanged NVRAM. **Not hardware-tested.** |
+
+#### Community-sourced images
+
+These come from public community posts, not vendor release pages. Claims are
+the posters' own and have not been hardware-tested here. See
+[Community-sourced firmware](docs/community-firmware.md) for sources,
+procedures, NVRAM decodes, and conflicting instructions.
+
+| File | Size | Description / caveats |
+| --- | ---: | --- |
+| `JMS578-AdataHM800.bin` | 50,688 B | From an ADATA HM800 enclosure ([Winraid](https://winraid.level1techs.com/t/jms578-usb-to-sata-firmware-update-remove-uasp-and-enables-trim/98621)). Poster claims it disables UASP, supports TRIM, and enables power saving. NVRAM agrees: UAS bit clear, 180 s idle timer. Uses ADATA's USB ID `125f:a37a`, so `152d:0578` host quirks will not match. |
+| `JMS578_PPE_v124.01.00.02.bin` | 50,688 B | "PowerPlus" image for a Crystal slim enclosure ([russinnes](https://github.com/russinnes/jMicron-JMS578-Firmware-Linux)), aimed at Linux USB 3.0 errors and unwanted spin-down. The source's README and bundled notes give **opposite** NVRAM instructions; its NVRAM block has a 180 s idle timer. Notes: `JMS578_PPE_v124.01.00.02.txt`. |
+| `JMS578_STD_v00.02.00.02_BUSPower.bin` | 50,688 B | Standard bus-powered variant. Unique code; no release notes. |
+| `JMS578_STD_v00.02.00.03_BUSPower.BIN` | 50,688 B | Code and headers identical to `JMS578_STD_v00.01.00.03_SelfPower.bin`; only NVRAM differs. Not a newer code build. |
+| `BIN-16005 JMS578_STD_v00.04.00.05_Bus Power + ODD-20170324.bin` | 50,688 B | Code identical to `JMS578-v0.1.0.5.bin`; headers and NVRAM differ. |
+| `JMS578_STD_v00.04.00.07 Original da Case - Backup.bin` | 50,688 B | One user's backup from their own enclosure, including its device-specific serial and 1,800 s idle timer. |
+| `JMS578_Powerplus_v108.01.00.01_Bus Power.bin` | 50,688 B | Powerplus bus-powered variant. Different code from the PPE v124 image. |
+| `JMS578_Beihuan_v68.01.00.02.bin` | 50,688 B | Beihuan-labelled vendor variant. NVRAM has the BOT bit clear and the UAS bit set. |
+| `JMS578_46.01.00.01_NVRAM.BIN` | 50,688 B | Full image despite its name, with Toshiba "External USB 3.0" identity in NVRAM. Vendor-specific. |
+| `JMS578_v255.01.00.01_beta.bin` | 50,688 B | Beta image. Upstream's ACASIS, HTS, KESU, and HGST G-DRIVE-named copies are byte-identical, so they are not duplicated here. |
 
 Many full vendor images contain a 50,176-byte code/metadata section followed
 by 512 bytes of NVRAM. A matching size or a `JMicron JMS579` string is **not**
@@ -59,6 +80,7 @@ not establish that a firmware is appropriate for a particular enclosure.
 | `JMS578FwUpdate` | Linux, 32-bit ARM hard-float | Bundled current vendor updater: version query, backup, and firmware update. |
 | `JMS578FwUpdate.v1.00` | Linux, 32-bit ARM | Older vendor updater, retained for reference. Do not assume identical behavior or options. |
 | `FwUpdateTool_v1_19_16_24.exe` | Windows | Vendor GUI with backup-only and firmware-update options. |
+| `FwUpdateTool.ini` | Windows | Configuration shipped next to the GUI in both community bundles. Its sections refer to a JMS561-family `1058:0A10` device; [its effect on JMS578 updates is unknown](docs/community-firmware.md#fwupdatetoolini). |
 
 The ARM tools are **not native x86-64 or native AArch64 executables**.
 An ARM64 Linux system needs compatible 32-bit userspace/kernel support.
@@ -119,6 +141,10 @@ rejected DISCARD commands; check both output and logs.
 - [JMS57x configuration notes and corrections](https://helmet.kafuka.org/bboard/thread.php?id=259)
 - [NVRAM mapping and enclosure experiments](https://github.com/derexiaon/adata-hd710pro-trim-uas)
 - [Ralim's JMS578 article](https://ralimtek.com/posts/2021/jms578/)
+- [Winraid: JMS578 firmware update to remove UASP and enable TRIM](https://winraid.level1techs.com/t/jms578-usb-to-sata-firmware-update-remove-uasp-and-enables-trim/98621):
+  source of the ADATA HM800 image
+- [russinnes/jMicron-JMS578-Firmware-Linux](https://github.com/russinnes/jMicron-JMS578-Firmware-Linux):
+  source of the Crystal enclosure PPE image and the other community images
 
 Firmware and vendor utilities remain the property of their respective owners.
 This collection does not grant a new license to those binaries. Preserve
