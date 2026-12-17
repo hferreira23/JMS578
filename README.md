@@ -19,6 +19,12 @@ differ. These files are provided without a compatibility guarantee.
 - [Experimental ATA8/TRIM patch: reason, exact changes, and reproduction](docs/experimental-ata8-trim.md)
 - [Community-sourced firmware: ADATA HM800, Crystal enclosure PPE, and others](docs/community-firmware.md)
 
+### Contributing
+
+Every change, including a documentation-only PR, must update `AGENTS.md`,
+`README.md`, and the relevant guide in `docs/` together. See the
+[contribution checklist](docs/contributing.md) for what to include and verify.
+
 ## Firmware inventory
 
 Descriptions distinguish known release information from filenames and local
@@ -47,7 +53,7 @@ procedures, NVRAM decodes, and conflicting instructions.
 | File | Size | Description / caveats |
 | --- | ---: | --- |
 | `JMS578-AdataHM800.bin` | 50,688 B | From an ADATA HM800 enclosure ([Winraid](https://winraid.level1techs.com/t/jms578-usb-to-sata-firmware-update-remove-uasp-and-enables-trim/98621)). Poster claims it disables UASP, supports TRIM, and enables power saving. NVRAM agrees: UAS bit clear, 180 s idle timer. Uses ADATA's USB ID `125f:a37a`, so `152d:0578` host quirks will not match. |
-| `JMS578_PPE_v124.01.00.02.bin` | 50,688 B | "PowerPlus" image for a Crystal slim enclosure ([russinnes](https://github.com/russinnes/jMicron-JMS578-Firmware-Linux)), aimed at Linux USB 3.0 errors and unwanted spin-down. The source's README and bundled notes give **opposite** NVRAM instructions; its NVRAM block has a 180 s idle timer. Notes: `JMS578_PPE_v124.01.00.02.txt`. |
+| `JMS578_PPE_v124.01.00.02.bin` | 50,688 B | "PowerPlus" image for a Crystal slim enclosure ([russinnes](https://github.com/russinnes/jMicron-JMS578-Firmware-Linux)), aimed at Linux USB 3.0 errors and unwanted spin-down. The source's README and [bundled notes](docs/jms578-ppe-v124-notes.md) give **opposite** NVRAM instructions. The NVRAM block enables idle power saving with a 180 s timer; actual spin-down behavior is unverified. |
 | `JMS578_STD_v00.02.00.02_BUSPower.bin` | 50,688 B | Standard bus-powered variant. Unique code; no release notes. |
 | `JMS578_STD_v00.02.00.03_BUSPower.BIN` | 50,688 B | Code and headers identical to `JMS578_STD_v00.01.00.03_SelfPower.bin`; only NVRAM differs. Not a newer code build. |
 | `BIN-16005 JMS578_STD_v00.04.00.05_Bus Power + ODD-20170324.bin` | 50,688 B | Code identical to `JMS578-v0.1.0.5.bin`; headers and NVRAM differ. |
@@ -69,9 +75,10 @@ From the repository root:
 sha256sum --check SHA256SUMS
 ```
 
-The manifest covers the firmware and bundled update utilities. These hashes
-identify the files in this collection; they are not vendor signatures and do
-not establish that a firmware is appropriate for a particular enclosure.
+The manifest covers the firmware, bundled update utilities, and the archived
+updater configuration. These hashes identify the files in this collection; they
+are not vendor signatures and do not establish that a firmware is appropriate
+for a particular enclosure.
 
 ## Included utilities
 
@@ -80,7 +87,7 @@ not establish that a firmware is appropriate for a particular enclosure.
 | `JMS578FwUpdate` | Linux, 32-bit ARM hard-float | Bundled current vendor updater: version query, backup, and firmware update. |
 | `JMS578FwUpdate.v1.00` | Linux, 32-bit ARM | Older vendor updater, retained for reference. Do not assume identical behavior or options. |
 | `FwUpdateTool_v1_19_16_24.exe` | Windows | Vendor GUI with backup-only and firmware-update options. |
-| `FwUpdateTool.ini` | Windows | Configuration shipped next to the GUI in both community bundles. Its sections refer to a JMS561-family `1058:0A10` device; [its effect on JMS578 updates is unknown](docs/community-firmware.md#fwupdatetoolini). |
+| `updater-config/FwUpdateTool-561Series-1058-0A10.ini` | Windows (archived) | Originally shipped as `FwUpdateTool.ini` next to the GUI in both community bundles. Kept separately to avoid accidental loading by the updater. Its sections refer to a JMS561-family `1058:0A10` device and [its effect on JMS578 updates is unknown](docs/community-firmware.md#archived-updater-configuration). |
 
 The ARM tools are **not native x86-64 or native AArch64 executables**.
 An ARM64 Linux system needs compatible 32-bit userspace/kernel support.

@@ -1,0 +1,2 @@
+# Preserve exact original bytes (including CRLF line endings) for archived updater configs.
+updater-config/*.ini -text
