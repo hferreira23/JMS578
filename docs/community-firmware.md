@@ -26,7 +26,7 @@ filenames say.
 | --- | --- |
 | File | `JMS578-AdataHM800.bin` (50,688 B) |
 | Source | [JMS578 USB to SATA firmware update: remove UASP and enable TRIM](https://winraid.level1techs.com/t/jms578-usb-to-sata-firmware-update-remove-uasp-and-enables-trim/98621), Winraid forum, posted by `boombastik` on 25 December 2023 |
-| Bundle | Attachment `JMS578 Update.zip`: this image, `FwUpdateTool_v1_19_16_24.exe` (byte-identical to the copy already in this collection), and `FwUpdateTool.ini` |
+| Bundle | Attachment `JMS578 Update.zip`: this image, `FwUpdateTool_v1_19_16_24.exe` (byte-identical to the copy already in this collection), and `FwUpdateTool.ini` (archived here as [`updater-config/FwUpdateTool-561Series-1058-0A10.ini`](../updater-config/FwUpdateTool-561Series-1058-0A10.ini)) |
 
 ### Source claims
 
@@ -83,9 +83,9 @@ reports.
 
 | | |
 | --- | --- |
-| Files | `JMS578_PPE_v124.01.00.02.bin` (50,688 B) and the bundled notes `JMS578_PPE_v124.01.00.02.txt` |
+| Files | `JMS578_PPE_v124.01.00.02.bin` (50,688 B) and the [bundled notes](jms578-ppe-v124-notes.md) |
 | Source | [russinnes/jMicron-JMS578-Firmware-Linux](https://github.com/russinnes/jMicron-JMS578-Firmware-Linux), folder `JMicron JMS578 Sata Crystal Enclosure FWUpdate` |
-| Bundle | This image and notes, `FwUpdateTool_v1_19_16_24.exe` (byte-identical to the existing copy), `FwUpdateTool.ini` (byte-identical to the HM800 bundle's), and an `Other Firmwares` folder ([below](#other-firmwares-folder)) |
+| Bundle | This image and notes, `FwUpdateTool_v1_19_16_24.exe` (byte-identical to the existing copy), `FwUpdateTool.ini` (byte-identical to the HM800 bundle's; archived here as [`updater-config/FwUpdateTool-561Series-1058-0A10.ini`](../updater-config/FwUpdateTool-561Series-1058-0A10.ini)), and an `Other Firmwares` folder ([below](#other-firmwares-folder)) |
 
 The upstream repository carries a GPL-3.0 `LICENSE`. It re-hosts vendor
 firmware and tools, and that licence does not grant rights to JMicron's
@@ -110,7 +110,7 @@ The README lists these expected results:
 - a valid, unique serial number (the author notes it is "not always correct");
 - otherwise normal enclosure behaviour.
 
-The bundled `.txt` comes from a different poster, who flashed a Crystal slim
+The bundled notes come from a different poster, who flashed a Crystal slim
 USB 3.0 case. Their goal was to stop drive spin-down, which a Nintendo Wii
 could not recover from. They describe this image as a "PPE (PowerPlus)"
 firmware, "not the latest" but the one that worked best for them.
@@ -121,7 +121,7 @@ firmware, "not the latest" but the one that worked best for them.
 | --- | --- | --- |
 | USB VID:PID | `152d:0578` | Generic JMicron identity. |
 | `0xC4E7` transport bitmap | `C2` | BOT and UAS bits set. |
-| `0xC4F2` power bitmap / idle timer | `38` / 180 s | Idle power saving **enabled** in this image's NVRAM block. |
+| `0xC4F2` power bitmap / idle timer | `38` / 180 s | Idle power saving bit set and 180 s idle timer configured in this image's NVRAM block (runtime interpretation by this firmware is unverified). |
 | NVRAM block | Byte-identical to `JMS578_STD_v00.01.00.03_SelfPower.bin`'s | |
 | Code section | Unique | |
 
@@ -130,12 +130,25 @@ firmware, "not the latest" but the one that worked best for them.
 | Source | Erase first? | Include JMS577 NVRAM |
 | --- | --- | --- |
 | Upstream README | Yes, **Erase All Flash Only**, then power-cycle | **Untick** (the tool ticks it automatically) |
-| Bundled `.txt` | No | **Tick** |
+| [Bundled notes](jms578-ppe-v124-notes.md) | No | **Tick** |
 
-These produce different devices. The README's "no auto power-off" result
-depends on leaving NVRAM blank. Flashing with NVRAM writes this image's
-180-second idle timer. Decide deliberately, and verify the result after a
-cold power-cycle.
+These instructions conflict, and the actual spin-down behavior of this image is
+uncertain:
+
+- The upstream README claims that erasing flash and leaving NVRAM blank yields
+  "no auto power-off" from firmware defaults, but those fallback defaults have
+  not been verified here.
+- The bundled notes recommend ticking **Include JMS577 NVRAM**—which writes
+  the image's NVRAM block containing idle power saving enabled (`0xC4F2=38`)
+  and a configured 180-second idle timer (`0xC4F6–0xC4F7=00 B4`)—yet still
+  reports that spin-down stopped on the poster's enclosure.
+- Because `JMS578_PPE_v124.01.00.02.bin` has not been disassembled or
+  hardware-tested here, it is unknown whether this firmware honors, overrides,
+  or ignores the configured NVRAM idle timer, or how it behaves when NVRAM is
+  left blank.
+
+Decide deliberately whether to program NVRAM, and verify actual spin-down
+behavior after a cold power-cycle.
 
 The README's recovery section describes shorting the SPI flash's MISO pin to
 ground at power-up, which forces a boot-ROM start so the flash can be erased.
@@ -170,11 +183,19 @@ collection: `JMS578-Hardkenel-Release-v173.01.00.02-20190306.bin`,
 `JMS578_STD_v00.01.00.03_SelfPower.bin` and
 `JMS578_STD_v00.04.01.04_Self Power + ODD.bin`.
 
-## `FwUpdateTool.ini`
+## Archived updater configuration
 
-Both bundles ship the same `FwUpdateTool.ini` next to the Windows updater. It
-sets the window caption `JM2033x FW Update Utility`, a `561Series` VID/PID of
-`1058:0A10` (Western Digital's vendor ID), a placeholder serial number and
-`ChipReset=0`. The section names suggest the JMS561 family. Its effect on
-JMS578 updates has not been established. It is kept unchanged as part of the
-updater bundle.
+Both community bundles (the Winraid ADATA HM800 attachment and the russinnes
+Crystal enclosure folder) ship the exact same 207-byte CRLF `FwUpdateTool.ini`
+next to `FwUpdateTool_v1_19_16_24.exe`. In this repository it is archived at
+[`updater-config/FwUpdateTool-561Series-1058-0A10.ini`](../updater-config/FwUpdateTool-561Series-1058-0A10.ini)
+with its original CRLF bytes preserved verbatim (protected from Git
+line-ending normalization by `.gitattributes`) and tracked in `SHA256SUMS`.
+
+It sets the window caption `JM2033x FW Update Utility`, a `561Series` VID/PID
+of `1058:0A10` (Western Digital's vendor ID), a placeholder serial number, and
+`ChipReset=0`. The section names refer to the JMS561 family, and its effect on
+JMS578 updates has not been established. Keeping it in a dedicated archive
+directory under a scoped filename isolates `FwUpdateTool_v1_19_16_24.exe` at
+the repository root so the Windows updater will not automatically pick up an
+unrelated `561Series` configuration file.

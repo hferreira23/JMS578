@@ -65,6 +65,13 @@ capacity, and device information before each operation.
 The documented workflow uses the **RD Version** checkbox to reveal the
 backup/update controls. Labels can vary between utility releases.
 
+No `FwUpdateTool.ini` is kept next to `FwUpdateTool_v1_19_16_24.exe` at the
+repository root. The `561Series` (`1058:0A10`) INI shipped in the community
+bundles is archived separately at
+[`updater-config/FwUpdateTool-561Series-1058-0A10.ini`](../updater-config/FwUpdateTool-561Series-1058-0A10.ini)
+so the Windows updater does not inadvertently load it; see
+[Archived updater configuration](community-firmware.md#archived-updater-configuration).
+
 ## 3. Back up twice before changing anything
 
 Store backups on another filesystem and keep an additional offline copy.

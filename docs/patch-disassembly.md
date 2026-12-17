@@ -1,4 +1,12 @@
-Original:
+# ATA8/TRIM patch disassembly
+
+The [experimental patch](experimental-ata8-trim.md) changes the operand at
+code address `0xBB54` (image offset `0x7F54`) from `FE` to `FF`. The listings
+show 8051 code addresses, instruction bytes, and assembly.
+
+## Original
+
+```text
 BB4F: 90 3C A1       MOV DPTR,#0x3CA1
 BB52: E0             MOVX A,@DPTR
 BB53: 54 FE          ANL A,#0xFE
@@ -11,7 +19,11 @@ BB60: 80 02          SJMP 0xBB64
 BB62: 7F 00          MOV R7,#0x00
 BB64: 90 46 47       MOV DPTR,#0x4647
 
-Patched:
+```
+
+## Patched
+
+```text
 BB4F: 90 3C A1       MOV DPTR,#0x3CA1
 BB52: E0             MOVX A,@DPTR
 BB53: 54 FF          ANL A,#0xFF
@@ -23,3 +35,4 @@ BB5E: 7F 01          MOV R7,#0x01
 BB60: 80 02          SJMP 0xBB64
 BB62: 7F 00          MOV R7,#0x00
 BB64: 90 46 47       MOV DPTR,#0x4647
+```

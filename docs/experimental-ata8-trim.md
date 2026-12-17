@@ -175,7 +175,7 @@ The [build report](../experimental/build-report.json),
   adds only the high-byte `01` version class. Configuration/native-TRIM gates
   remain necessary. This is not full firmware emulation.
 
-The [disassembly excerpt](../experimental/patch-disassembly.txt) shows the
+The [disassembly excerpt](patch-disassembly.md) shows the
 before/after instructions. No private firmware dumps, device serial numbers,
 or host diagnostics are included.
 
