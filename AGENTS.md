@@ -32,6 +32,12 @@ handoff. When reviewing a PR, flag missing updates as a merge blocker.
 - [Experimental ATA8/TRIM patch](docs/experimental-ata8-trim.md): exact base
   hash, offline reproduction recipe, and validation evidence in `experimental/`.
   The patch reports the same version as its base and has not been hardware-tested.
+- [Windows BOT without flashing](docs/windows-bot-without-flashing.md): host-side
+  KSE registry flag that makes Windows use BOT instead of UAS for one exact
+  VID/PID/REV. It links to an external project and adds no binaries, scripts,
+  or `SHA256SUMS` entries. Keep its tested/untested table separate from
+  firmware claims, and suggest it before flashing when the only goal is to
+  disable UAS on Windows.
 
 ## Keep hardware safe
 

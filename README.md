@@ -18,6 +18,7 @@ differ. These files are provided without a compatibility guarantee.
 - [Firmware layout, multiple banks, and NVRAM settings](docs/firmware-layout-and-configuration.md)
 - [Experimental ATA8/TRIM patch: reason, exact changes, and reproduction](docs/experimental-ata8-trim.md)
 - [Community-sourced firmware: ADATA HM800, Crystal enclosure PPE, and others](docs/community-firmware.md)
+- [Windows: select BOT instead of UAS without flashing](docs/windows-bot-without-flashing.md)
 
 ### Contributing
 
@@ -124,6 +125,11 @@ These are separate concerns:
 - UAS can be enabled in NVRAM while a host quirk deliberately selects BOT.
 - TRIM can work over BOT with suitable firmware; enabling UAS is not a
   prerequisite.
+- On Windows, a per-device registry flag can make the hub driver select BOT
+  for one VID/PID/REV without touching the firmware. If the goal is only to
+  stop `uaspstor` Event 129 stalls, see
+  [Windows: select BOT instead of UAS without flashing](docs/windows-bot-without-flashing.md)
+  before flashing an image.
 
 Start with read-only checks:
 
